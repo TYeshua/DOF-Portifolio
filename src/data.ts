@@ -27,16 +27,160 @@ export const perfil = {
     lattes: 'http://lattes.cnpq.br/7788480032641561',
     orcid: 'https://orcid.org/0009-0005-4137-7052',
   },
-  atualizado: 'out/2026',
+  atualizado: 'nov/2026',
 }
 
 export const destaques = [
+  { valor: 'Premiado', rotulo: 'Destaque científico', detalhe: '13º PDPetro, 2026' },
   { valor: 'INPI', rotulo: 'Software registrado', detalhe: 'SIGMA, 2025' },
-  { valor: '1º autor', rotulo: 'Trabalho completo', detalhe: '12º PDPetro, 2024' },
   { valor: '2', rotulo: 'Graduações', detalhe: 'Petróleo + Software' },
 ]
 
-export type Demo = 'poco' | 'geoquimica'
+export type Tela = { arquivo: string; legenda: string; formato: 'desktop' | 'celular' }
+
+// Premiação científica em destaque: troféu 3D (.glb), certificado de trabalho premiado e pôster completo
+export const premiacao = {
+  edicao: '13º PDPetro',
+  congresso: '13º Congresso Brasileiro de P&D em Petróleo, Gás e Biocombustíveis',
+  lema: 'Segurança energética, sustentabilidade e acesso à energia',
+  distincao: 'Destaque Científico · Modalidade Pôster',
+  selo: 'Trabalho Premiado',
+  codigo: '00817',
+  periodo: '11 a 13 de novembro de 2026',
+  local: 'São Luís / MA',
+  papel: 'Primeiro autor',
+  titulo:
+    'Caracterização Geoquímica Contínua de Rochas Geradoras por Mediação de Perfilagem Geofísica e Aprendizado de Máquina',
+  autores:
+    'Thiago Yeshua Damasceno Ferreira, José Leão de Luna, Silvério Sirotheau, Cláudio Regis dos Santos Lucas, Thiago Rafael da Silva Moura, Maria Liduína das Chagas',
+  afiliacao:
+    'Universidade Federal do Pará (UFPA) · Campus Salinópolis · Laboratório de Física Industrial (LAFI) · LIRGE',
+  resumo:
+    'Reconstrói perfis contínuos de Carbono Orgânico Total (COT) e potencial gerador (S2) ao longo de 1.600 níveis de profundidade do poço Adoue 1H (intervalo Cline, Bacia Midland), integrando testemunho, 12 perfis geofísicos e fluorescência de raios X (ED-XRF) sob validação espacial em blocos contíguos.',
+  certificado: {
+    titulo: 'Certificado de Premiação Científica · Trabalho Premiado',
+    token: '9F9C4F04CC72530A',
+    emissao: '15/11/2026 às 23h00m',
+    validadorUrl: 'https://www.pdpetro.com.br/sistema_da_abpg/certificados/validar',
+    pdfUrl: 'docs/certificado-premiacao-13-pdpetro.pdf',
+    tela: {
+      arquivo: 'cert-premiacao-pdpetro',
+      legenda: 'Certificado oficial de Trabalho Premiado · 13º PDPetro (Cód. 00817 · Token 9F9C4F04CC72530A)',
+      formato: 'desktop' as const,
+    },
+  },
+  poster: {
+    titulo: 'Pôster científico · Poço Adoue 1H (Cód. 00817)',
+    pdfUrl: 'docs/poster-13-pdpetro-adoue-1h.pdf',
+    telas: [
+      {
+        arquivo: 'poster-pdpetro-adoue',
+        legenda: 'Banner completo premiado na modalidade Pôster no 13º PDPetro (São Luís/MA)',
+        formato: 'celular' as const,
+      },
+      {
+        arquivo: 'poster-pdpetro-perfis',
+        legenda: 'Figura 3 · Perfil sintético contínuo de COT, dispersão P10–P90 e classe de suporte no poço Adoue 1H',
+        formato: 'desktop' as const,
+      },
+      {
+        arquivo: 'poster-pdpetro-oof',
+        legenda: 'Figura 2 · Sensibilidade do desempenho fora da amostra (OOF) à faixa de exclusão e ao deslocamento dos blocos',
+        formato: 'desktop' as const,
+      },
+    ],
+    numeros: [
+      { valor: '0,84', rotulo: 'R² em COT Rock-Eval (OOF)' },
+      { valor: '0,80', rotulo: 'R² em S2 potencial gerador' },
+      { valor: '1.600', rotulo: 'níveis integrados no poço' },
+    ],
+    tabela: [
+      { parametro: 'COT denso', n: '242', r2: '0,59', mae: '0,82 %', rmse: '1,25 %' },
+      { parametro: 'COT Rock-Eval', n: '62', r2: '0,84', mae: '0,62 %', rmse: '0,83 %' },
+      { parametro: 'S2 (Rock-Eval)', n: '62', r2: '0,80', mae: '2,47 mg HC/g', rmse: '3,27 mg HC/g' },
+    ],
+    etapas: [
+      { etapa: '1. Testemunho', detalhe: 'ED-XRF, COT denso e Rock-Eval integrados em 1.600 níveis de profundidade.' },
+      { etapa: '2. Perfis geofísicos', detalhe: '12 curvas contínuas ao longo de toda a seção analisada do poço Adoue 1H.' },
+      { etapa: '3. Atributos', detalhe: 'Janela móvel de ±0,50 ft em torno de cada análise, gerando 385 variáveis preditoras.' },
+      { etapa: '4. Modelo', detalhe: 'Conjunto (ensemble) de 180 árvores de regressão aleatorizadas (Extra-Trees).' },
+      { etapa: '5. Validação', detalhe: 'Seis blocos contíguos de profundidade com faixa de exclusão (buffer) de 10 ft.' },
+      { etapa: '6. Produto', detalhe: 'Perfis sintéticos contínuos de COT e S2 com envelope P10–P90 e classe de suporte.' },
+    ],
+    conclusao:
+      'A integração perfil–ED-XRF reduziu o erro de reconstrução do COT frente ao uso exclusivo das curvas convencionais: a composição elementar separa intervalos petrofisicamente ambíguos, hierarquiza zonas de maior riqueza orgânica e orienta novas amostragens.',
+  },
+}
+
+export type CertificadoAutoria = {
+  id: string
+  papel: '1º autor' | 'Coautor'
+  rotuloPapel: string
+  codigo: string
+  modalidade: string
+  data: string
+  evento: string
+  local: string
+  titulo: string
+  autores: string
+  token: string
+  emissao: string
+  validadorUrl: string
+  pdfUrl: string
+  tela: Tela
+  destaque?: string
+}
+
+export const certificadosAutoria: CertificadoAutoria[] = [
+  {
+    id: 'cert-autor-00817',
+    papel: '1º autor',
+    rotuloPapel: 'Autor principal · Apresentação de trabalho',
+    codigo: '00817',
+    modalidade: 'Pôster',
+    data: '12/11/2026',
+    evento: '13º PDPetro · ABPG',
+    local: 'São Luís / MA',
+    titulo:
+      'Caracterização Geoquímica Contínua de Rochas Geradoras por Mediação de Perfilagem Geofísica e Aprendizado de Máquina',
+    autores:
+      'Thiago Yeshua Damasceno Ferreira, José Leão de Luna, Silvério Sirotheau, Cláudio Regis dos Santos Lucas, Thiago Rafael da Silva Moura, Maria Liduína das Chagas',
+    token: '0568AD489ABE3A80',
+    emissao: '14/11/2026 às 00h07m',
+    validadorUrl: 'https://www.pdpetro.com.br/sistema_da_abpg/certificados/validar',
+    pdfUrl: 'docs/certificado-autor-13-pdpetro-00817.pdf',
+    tela: {
+      arquivo: 'cert-autor-pdpetro',
+      legenda: 'Certificado de 1º Autor · Cód. 00817 · 13º PDPetro (Token 0568AD489ABE3A80)',
+      formato: 'desktop',
+    },
+    destaque: 'Trabalho também laureado com Destaque Científico (Modalidade Pôster)',
+  },
+  {
+    id: 'cert-coautor-00440',
+    papel: 'Coautor',
+    rotuloPapel: 'Coautor · Apresentação de trabalho',
+    codigo: '00440',
+    modalidade: 'Pôster',
+    data: '12/11/2026',
+    evento: '13º PDPetro · ABPG',
+    local: 'São Luís / MA',
+    titulo:
+      'Dimensionamento e despacho ótimo de hidrogênio verde em plataformas offshore: uma abordagem baseada em deep reinforcement learning e otimização quântica – estudo de caso no complexo Aracatu (Bacia de Campos)',
+    autores: 'Chaiane Pastana, Thiago Yeshua Damasceno Ferreira',
+    token: '9256A35C3323484C',
+    emissao: '13/11/2026 às 19h58m',
+    validadorUrl: 'https://www.pdpetro.com.br/sistema_da_abpg/certificados/validar',
+    pdfUrl: 'docs/certificado-coautor-13-pdpetro-00440.pdf',
+    tela: {
+      arquivo: 'cert-coautor-pdpetro',
+      legenda: 'Certificado de Coautor · Cód. 00440 · 13º PDPetro (Token 9256A35C3323484C)',
+      formato: 'desktop',
+    },
+  },
+]
+
+export type Demo = 'poco' | 'geoquimica' | 'adoue'
 
 export type Projeto = {
   id: string
@@ -76,13 +220,15 @@ export const projetos: Projeto[] = [
   },
   {
     id: 'adoue',
-    titulo: 'Reconstrução de COT e S2 ao longo do poço Adoue 1H',
+    titulo: 'Caracterização Geoquímica Contínua de Rochas Geradoras por Mediação de Perfilagem Geofísica e Aprendizado de Máquina',
     periodo: '2025 – 2026',
     papel: 'Primeiro autor',
-    status: 'Em preparação',
+    status: 'Concluído',
     resumo:
-      'Estima COT e S2 de forma contínua no intervalo Cline (Bacia Midland) combinando testemunho, perfis geofísicos e ED-XRF, com ExtraTrees e validação cruzada em blocos de profundidade.',
-    tags: ['scikit-learn', 'Perfis de poço', 'ED-XRF'],
+      'Estima COT e S2 de forma contínua no intervalo Cline (poço Adoue 1H, Bacia Midland) combinando testemunho, 12 perfis geofísicos e ED-XRF, com Extra-Trees e validação espacial em 6 blocos contíguos.',
+    tags: ['scikit-learn', 'Perfis de poço', 'ED-XRF', 'Extra-Trees'],
+    extra: 'Destaque Científico · Trabalho premiado no 13º PDPetro (2026)',
+    demo: 'adoue',
   },
   {
     id: 'anp',
@@ -108,7 +254,6 @@ export const projetos: Projeto[] = [
 
 // Projetos pessoais: feitos por conta própria, sem vínculo com bolsas.
 // As telas ficam em src/assets/prints (nome.webp = tela cheia, nome-p.webp = miniatura).
-export type Tela = { arquivo: string; legenda: string; formato: 'desktop' | 'celular' }
 export type ProjetoPessoal = {
   id: string
   titulo: string
@@ -259,6 +404,24 @@ export const trajetoria = [
 ]
 
 export const producao = [
+  {
+    tipo: 'Trabalho premiado · 1º autor',
+    ano: '2026',
+    titulo:
+      'Caracterização Geoquímica Contínua de Rochas Geradoras por Mediação de Perfilagem Geofísica e Aprendizado de Máquina',
+    autores: 'Ferreira, T. Y. D.; Luna, J. L.; Sirotheau, S.; Lucas, C. R. S.; Moura, T. R. S.; Chagas, M. L.',
+    onde: '13º PDPetro, São Luís/MA · Cód. 00817 · Destaque Científico (Pôster)',
+    certificadoId: 'cert-autor-00817',
+  },
+  {
+    tipo: 'Apresentação de trabalho · Coautor',
+    ano: '2026',
+    titulo:
+      'Dimensionamento e despacho ótimo de hidrogênio verde em plataformas offshore: uma abordagem baseada em deep reinforcement learning e otimização quântica – estudo de caso no complexo Aracatu (Bacia de Campos)',
+    autores: 'Pastana, C.; Ferreira, T. Y. D.',
+    onde: '13º PDPetro, São Luís/MA · Cód. 00440 · Modalidade Pôster',
+    certificadoId: 'cert-coautor-00440',
+  },
   {
     tipo: 'Programa de computador · INPI',
     ano: '2025',

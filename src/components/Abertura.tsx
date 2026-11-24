@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Cena } from '../lib/cenaPoco'
+import { precarregarModelos3D } from '../lib/precarregar3d'
 
-// Tela de abertura: um gêmeo digital do poço é perfurado enquanto o site carrega.
+// Tela de abertura: um gêmeo digital do poço é perfurado enquanto o site e os
+// modelos 3D (troféu e simulador offshore) carregam em paralelo.
 // Aparece uma vez por sessão. "Pular" encerra na hora.
 
-const DURACAO = 3.6 // segundos de perfuração
+const DURACAO = 4.2 // segundos de perfuração e pré-carregamento 3D
 const MD_FINAL = 3480 // m, profundidade medida no fim do poço direcional
 const TVD_FINAL = 2950
 
 const etapas = [
-  { ate: 0.15, texto: 'Iniciando o gêmeo digital' },
-  { ate: 0.4, texto: 'Perfurando a fase de superfície' },
-  { ate: 0.62, texto: 'Descendo o revestimento' },
+  { ate: 0.18, texto: 'Carregando modelos 3D e telemetria' },
+  { ate: 0.42, texto: 'Perfurando a fase de superfície' },
+  { ate: 0.65, texto: 'Descendo o revestimento' },
   { ate: 0.99, texto: 'Navegando até o reservatório' },
   { ate: 2, texto: 'Reservatório alcançado' },
 ]
@@ -51,7 +53,11 @@ export function Abertura({ aoRevelar, aoFim }: { aoRevelar: () => void; aoFim: (
     let saindo = false
     const timers: number[] = []
 
-    const pagina = Promise.all([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => (document.readyState === 'complete' ? r(0) : window.addEventListener('load', r, { once: true })))])
+    const pagina = Promise.all([
+      document.fonts?.ready ?? Promise.resolve(),
+      new Promise((r) => (document.readyState === 'complete' ? r(0) : window.addEventListener('load', r, { once: true }))),
+      precarregarModelos3D(),
+    ])
     pagina.then(() => (pronto = true))
 
     const sair = () => {

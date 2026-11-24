@@ -3,7 +3,7 @@
 // - Arquivos com hash (assets/): guardados de vez, porque o nome muda a cada versão.
 // - Demais arquivos (contato .vcf, ícone, imagem de prévia): usa a cópia e atualiza por trás.
 // Para forçar a limpeza de tudo, troque a versão abaixo.
-const CACHE = 'portfolio-v1'
+const CACHE = 'portfolio-v5'
 const PAGINA = './'
 
 self.addEventListener('install', (e) => {

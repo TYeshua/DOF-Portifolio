@@ -4,10 +4,12 @@ import { Aviso } from './components/Aviso'
 import { Contato, Rodape } from './components/Contato'
 import { Hero } from './components/Hero'
 import { BarraContato, Navegacao } from './components/Navegacao'
+import { Premiacao } from './components/Premiacao'
 import { Competencias, Producao } from './components/Producao'
 import { Projetos } from './components/Projetos'
 import { ProjetosPessoais } from './components/ProjetosPessoais'
 import { Trajetoria } from './components/Trajetoria'
+import { precarregarModelos3D } from './lib/precarregar3d'
 
 function useRevela() {
   useEffect(() => {
@@ -56,7 +58,13 @@ export default function App() {
   useOndaToque()
 
   useEffect(() => {
-    if (!abertura) document.documentElement.classList.remove('aguardando')
+    if (!abertura) {
+      document.documentElement.classList.remove('aguardando')
+      const id = window.setTimeout(() => {
+        void precarregarModelos3D()
+      }, 450)
+      return () => clearTimeout(id)
+    }
     // só na montagem
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -71,6 +79,7 @@ export default function App() {
         <Navegacao />
         <main>
           <Hero />
+          <Premiacao />
           <Projetos />
           <ProjetosPessoais />
           <Trajetoria />

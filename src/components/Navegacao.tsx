@@ -8,10 +8,11 @@ import { definirTema, useTema } from '../lib/tema'
 import { BotaoCompartilhar, BotaoCopiar, Disponibilidade } from './ui'
 
 export const SECOES = [
+  { id: 'premiacao', rotulo: 'Premiação · 13º PDPetro' },
   { id: 'pesquisa', rotulo: 'Pesquisa e bolsas' },
   { id: 'projetos', rotulo: 'Projetos pessoais' },
   { id: 'trajetoria', rotulo: 'Trajetória' },
-  { id: 'producao', rotulo: 'Produção' },
+  { id: 'producao', rotulo: 'Produção e certificados' },
   { id: 'contato', rotulo: 'Contato' },
 ]
 const APELIDO: Record<string, string> = { competencias: 'producao' }

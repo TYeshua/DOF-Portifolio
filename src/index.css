@@ -134,6 +134,8 @@ input[type="range"]::-moz-range-thumb {
   width: 18px; height: 18px; border-radius: 50%;
   background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line);
 }
+input[type="range"].slider-limpo::-webkit-slider-runnable-track { background: transparent; }
+input[type="range"].slider-limpo::-moz-range-track { background: transparent; }
 
 /* ---------- Movimento ---------- */
 :root { --ease-saida: cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -227,6 +229,22 @@ html.aguardando .entra { opacity: 0; }
 .ripple { position: relative; overflow: hidden; isolation: isolate; }
 @keyframes onda { from { transform: scale(0); opacity: 0.35; } to { transform: scale(1); opacity: 0; } }
 .onda-toque { position: absolute; border-radius: 9999px; background: currentColor; pointer-events: none; animation: onda 0.7s ease-out forwards; z-index: -1; }
+
+/* Reflexo sutil no botão do simulador 3D para convidar ao clique */
+@keyframes reflexo-cta {
+  0%, 72% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  80% { opacity: 0.28; }
+  100% { transform: translateX(260%) skewX(-20deg); opacity: 0; }
+}
+.cta-destaque::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  pointer-events: none;
+  animation: reflexo-cta 5.5s var(--ease-saida) 1.4s infinite;
+}
 
 /* Paralaxe leve no topo */
 @keyframes sobe-devagar { to { transform: translateY(-36px); } }
