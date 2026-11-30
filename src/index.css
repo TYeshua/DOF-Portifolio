@@ -289,8 +289,13 @@ html.aguardando .entra { opacity: 0; }
 
 @keyframes rise { from { opacity: 0.001; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* Foto do cabeçalho: entra quando o retrato do topo sai da tela */
+.foto-cabecalho { display: block; overflow: hidden; width: 0; margin-right: 0; opacity: 0; transform: scale(0.6); transition: width 0.45s var(--ease-saida), margin-right 0.45s var(--ease-saida), opacity 0.3s ease, transform 0.45s var(--ease-saida); }
+.foto-cabecalho[data-visivel="true"] { width: 34px; margin-right: 10px; opacity: 1; transform: none; }
+
 /* Movimento reduzido: nada se desloca nem escala, mas os esmaecimentos e as trocas
    de cor continuam, para que abrir, fechar e trocar de estado não pareçam um corte seco. */
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

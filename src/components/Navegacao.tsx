@@ -78,6 +78,19 @@ export function Navegacao() {
   const barra = useRef<HTMLSpanElement>(null)
   const botaoMenu = useRef<HTMLButtonElement>(null)
   const ativa = useSecaoAtiva()
+  // A foto do cabeçalho só aparece depois que o retrato do topo sai da tela,
+  // para o rosto nunca aparecer duas vezes ao mesmo tempo.
+  const [mostraFoto, setMostraFoto] = useState(false)
+  useEffect(() => {
+    const retrato = document.getElementById('retrato')
+    if (!retrato) {
+      setMostraFoto(true)
+      return
+    }
+    const obs = new IntersectionObserver(([e]) => setMostraFoto(!e.isIntersecting), { rootMargin: '-56px 0px 0px 0px' })
+    obs.observe(retrato)
+    return () => obs.disconnect()
+  }, [])
 
   useEffect(() => {
     let quadro = 0
@@ -118,8 +131,10 @@ export function Navegacao() {
         style={{ top: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="gutter flex h-14 items-center justify-between gap-3">
-          <a href="#inicio" className="flex min-w-0 items-center gap-2.5" aria-label={`${perfil.nome}, voltar ao início`}>
-            <img src={fotoP} alt="" width={34} height={34} className="size-[34px] shrink-0 rounded-full border border-line object-cover" />
+          <a href="#inicio" className="flex min-w-0 items-center" aria-label={`${perfil.nome}, voltar ao início`}>
+            <span aria-hidden className="foto-cabecalho shrink-0" data-visivel={mostraFoto}>
+              <img src={fotoP} alt="" width={34} height={34} className="size-[34px] rounded-full border border-line object-cover" />
+            </span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="display truncate text-[0.98rem]">{perfil.nome}</span>
               <span className="truncate font-mono text-[0.72rem] text-muted">Petróleo · UFPA</span>

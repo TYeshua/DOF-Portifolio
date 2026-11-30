@@ -8,7 +8,7 @@ import { Disponibilidade } from './ui'
 // Retrato 4:5 com marcas de canto, como uma figura numa folha técnica
 function Retrato() {
   return (
-    <div className="relative w-37 shrink-0">
+    <div id="retrato" className="relative w-37 shrink-0">
       {['left-[-7px] top-[-7px] border-l border-t', 'right-[-7px] top-[-7px] border-r border-t', 'bottom-[-7px] left-[-7px] border-b border-l', 'bottom-[-7px] right-[-7px] border-b border-r'].map((c) => (
         <span key={c} aria-hidden className={`absolute size-3 border-accent ${c}`} />
       ))}
