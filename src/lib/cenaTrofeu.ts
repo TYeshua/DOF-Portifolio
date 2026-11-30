@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
+import { criarVeuTrofeu, type VeuTrofeu } from './ditherTrofeu'
 
 export type VistaTrofeu = 'frente' | 'tresQuartos' | 'perfil' | 'traseira'
 
@@ -122,18 +123,22 @@ export function criarCenaTrofeu(
   canvas: HTMLCanvasElement,
   urlGlb: string,
   opcoes: {
-    aoInteragir: () => void
+    aoInteragir?: () => void
+    // Véu pontilhado (ver ditherTrofeu.ts): fundo transparente e revelação pelo toque
+    pontilhado?: boolean
     aoCarregar?: () => void
     aoMudarExplodido?: (ativo: boolean) => void
   },
 ): CenaTrofeu {
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !opcoes.pontilhado,
+    alpha: !!opcoes.pontilhado,
     preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  // No modo pontilhado, 1,5× basta: o pontilhado esconde a diferença e o celular agradece
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opcoes.pontilhado ? 1.5 : 2))
   // NeutralToneMapping (padrão da skill teardown): preserva cores vivas das ondas sem estourar o aço escovado
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 1.08
@@ -143,7 +148,9 @@ export function criarCenaTrofeu(
 
   const scene = new THREE.Scene()
   const fundoTex = criarFundoCiclorama()
-  scene.background = fundoTex
+  // Com o véu, o fundo é a própria página (canvas transparente)
+  scene.background = opcoes.pontilhado ? null : fundoTex
+  if (opcoes.pontilhado) renderer.setClearColor(0x000000, 0)
 
   const envTex = criarAmbienteEstudio(renderer)
   scene.environment = envTex
@@ -190,7 +197,8 @@ export function criarCenaTrofeu(
   chaoSombra.rotation.x = -Math.PI / 2
   chaoSombra.position.y = -0.002
   chaoSombra.receiveShadow = true
-  scene.add(chaoSombra)
+  // No modo pontilhado a sombra no chão viraria uma faixa de tinta solta na página
+  if (!opcoes.pontilhado) scene.add(chaoSombra)
 
   // Anel técnico sutil no piso de estúdio
   const anelGeo = new THREE.RingGeometry(0.76, 0.775, 96)
@@ -203,7 +211,8 @@ export function criarCenaTrofeu(
   const anelBase = new THREE.Mesh(anelGeo, anelMat)
   anelBase.rotation.x = -Math.PI / 2
   anelBase.position.y = -0.001
-  scene.add(anelBase)
+  // No modo pontilhado o anel viraria pontos soltos no fundo da página
+  if (!opcoes.pontilhado) scene.add(anelBase)
 
   const grupoTrofeu = new THREE.Group()
   scene.add(grupoTrofeu)
@@ -247,6 +256,18 @@ export function criarCenaTrofeu(
   const pecasExplodiveis: { obj: THREE.Object3D; basePos: THREE.Vector3; offset: THREE.Vector3 }[] = [
     { obj: espelhoLive, basePos: espelhoLive.position.clone(), offset: new THREE.Vector3(0, -0.14, 0) },
   ]
+
+  // Quando o modelo chega: os pontos surgem do centro e, logo depois, uma onda mostra
+  // uma vez que há cor por baixo (convite ao toque, já que no celular não existe hover)
+  let ondaInicial = 0
+  function aoFicarPronto() {
+    if (!veu) return
+    veu.comecar()
+    ondaInicial = window.setTimeout(() => {
+      const c = centroNaTela()
+      veu?.onda(c.x, c.y)
+    }, 1700)
+  }
 
   const loader = new GLTFLoader()
   let pronto = false
@@ -423,11 +444,13 @@ export function criarCenaTrofeu(
 
       grupoTrofeu.add(raiz)
       pronto = true
+      aoFicarPronto()
       opcoes.aoCarregar?.()
     },
     undefined,
     () => {
       pronto = true
+      aoFicarPronto()
       opcoes.aoCarregar?.()
     },
   )
@@ -461,12 +484,28 @@ export function criarCenaTrofeu(
   const ponteiro = new THREE.Vector2()
   const relogio = new THREE.Timer()
 
+  let veu: VeuTrofeu | null = null
+  if (opcoes.pontilhado) {
+    try {
+      veu = criarVeuTrofeu(renderer, scene, camera)
+    } catch {
+      veu = null
+    }
+  }
+
+  // Ponto da tela onde fica o centro do troféu (origem das ondas automáticas)
+  const centroNaTela = () => {
+    const v = ALVO.clone().project(camera)
+    return { x: ((v.x + 1) / 2) * (canvas.clientWidth || 1), y: ((1 - v.y) / 2) * (canvas.clientHeight || 1) }
+  }
+
   const ajustar = () => {
     const w = canvas.clientWidth || 380
     const h = canvas.clientHeight || 380
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    veu?.ajustar(w, h)
   }
   ajustar()
   window.addEventListener('resize', ajustar)
@@ -478,10 +517,14 @@ export function criarCenaTrofeu(
     tempoToque = performance.now()
     velAz = 0
     canvas.setPointerCapture(e.pointerId)
+    const r = canvas.getBoundingClientRect()
+    veu?.apontar(e.clientX - r.left, e.clientY - r.top)
   }
 
   const aoPointerMove = (e: PointerEvent) => {
     if (!arrastando) return
+    const rv = canvas.getBoundingClientRect()
+    veu?.apontar(e.clientX - rv.left, e.clientY - rv.top)
     const dx = e.clientX - ultimoX
     const dy = e.clientY - ultimoY
     ultimoX = e.clientX
@@ -499,6 +542,7 @@ export function criarCenaTrofeu(
   const aoPointerUp = (e: PointerEvent) => {
     if (!arrastando) return
     arrastando = false
+    veu?.soltar()
     if (canvas.hasPointerCapture(e.pointerId)) {
       canvas.releasePointerCapture(e.pointerId)
     }
@@ -508,11 +552,14 @@ export function criarCenaTrofeu(
       const r = canvas.getBoundingClientRect()
       ponteiro.x = ((e.clientX - r.left) / r.width) * 2 - 1
       ponteiro.y = -((e.clientY - r.top) / r.height) * 2 + 1
-      raycaster.setFromCamera(ponteiro, camera)
-      const hits = raycaster.intersectObjects(grupoTrofeu.children, true)
       pulsoT = relogio.getElapsed()
-      if (hits.length > 0 || distPx < 6) {
-        opcoes.aoInteragir()
+      // Toque: uma onda a partir do dedo revela o troféu inteiro por um instante
+      veu?.onda(e.clientX - r.left, e.clientY - r.top)
+      // O raio sobre a malha do troféu é caro: só quando alguém precisa saber se o toque o acertou
+      if (opcoes.aoInteragir) {
+        raycaster.setFromCamera(ponteiro, camera)
+        const hits = raycaster.intersectObjects(grupoTrofeu.children, true)
+        if (hits.length > 0 || distPx < 6) opcoes.aoInteragir()
       }
     }
   }
@@ -591,7 +638,8 @@ export function criarCenaTrofeu(
     }
 
     posicionarCamera()
-    renderer.render(scene, camera)
+    if (veu) veu.desenhar()
+    else renderer.render(scene, camera)
   }
 
   let obs: IntersectionObserver | undefined
@@ -670,6 +718,8 @@ export function criarCenaTrofeu(
       canvas.removeEventListener('pointermove', aoPointerMove)
       canvas.removeEventListener('pointerup', aoPointerUp)
       canvas.removeEventListener('pointercancel', aoPointerUp)
+      clearTimeout(ondaInicial)
+      veu?.destruir()
       descartaveis.forEach((d) => d.dispose())
       renderer.dispose()
     },

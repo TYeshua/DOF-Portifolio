@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Images } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Images, Maximize2, RotateCcw } from 'lucide-react'
 import { projetosPessoais, type ProjetoPessoal } from '../data'
+import { montar, type Montagem } from '../lib/montagem'
 import { Folha } from './Folha'
 import { Galeria, Miniatura } from './Galeria'
-import { Contador, Secao } from './ui'
+import { Contador, Pontos, Secao } from './ui'
 
 const corArea: Record<ProjetoPessoal['area'], string> = {
   'Óleo e gás': 'bg-accent',
@@ -23,32 +24,114 @@ function Meta({ p }: { p: ProjetoPessoal }) {
   )
 }
 
-// Cartão curto do carrossel: capa, título e subtítulo. Tocar abre os detalhes.
-function Cartao({ p, aoAbrir }: { p: ProjetoPessoal; aoAbrir: () => void }) {
+// Cartão que vira. Frente: capa, título e subtítulo; tocar vira o cartão.
+// Verso: um resumo do tamanho do cartão (tela reduzida, o essencial e os números);
+// tocar no verso abre o projeto completo com a montagem (lib/montagem.ts).
+function Cartao({
+  p,
+  virado,
+  escondido,
+  refRaiz,
+  aoVirar,
+  aoDesvirar,
+  aoAbrir,
+}: {
+  p: ProjetoPessoal
+  virado: boolean
+  escondido: boolean
+  refRaiz: (el: HTMLDivElement | null) => void
+  aoVirar: () => void
+  aoDesvirar: () => void
+  aoAbrir: () => void
+}) {
   return (
-    <button
-      type="button"
-      onClick={aoAbrir}
-      aria-haspopup="dialog"
-      className="group flex h-full w-full flex-col gap-3 rounded-[22px] border border-line bg-surface p-3.5 text-left transition-[border-color,transform] duration-300 hover:border-steel active:scale-[0.985]"
-    >
-      <span className="relative flex h-[156px] items-center justify-center overflow-hidden rounded-2xl bg-sunken p-3">
-        <Miniatura tela={p.telas[0]} altura={128} />
-        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-panel/80 px-2 py-0.5 font-mono text-[0.7rem] text-on-panel backdrop-blur">
-          <Images aria-hidden size={12} />
-          {p.telas.length}
-        </span>
-      </span>
-      <span className="flex flex-col gap-1.5 px-1">
-        <Meta p={p} />
-        <span className="display text-[1.3rem] leading-[1.12]">{p.titulo}</span>
-        <span className="line-clamp-2 text-[0.88rem] leading-snug text-muted">{p.subtitulo}</span>
-      </span>
-      <span className="mx-1 mt-auto flex items-center justify-between border-t border-line pt-3 text-[0.9rem] font-medium">
-        Ver detalhes e telas
-        <ArrowUpRight aria-hidden size={17} className="text-accent-ink transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-      </span>
-    </button>
+    <div ref={refRaiz} className="flip h-full" data-virado={virado} data-escondido={escondido}>
+      <div className="flip-miolo h-full">
+        {/* Frente */}
+        <button
+          type="button"
+          onClick={aoVirar}
+          inert={virado}
+          aria-label={`${p.titulo}: virar o cartão para ver o resumo`}
+          className="flip-face group flex h-full w-full flex-col gap-3 rounded-[22px] border border-line bg-surface p-3.5 text-left transition-[border-color,scale] duration-300 hover:border-steel active:scale-[0.985]"
+        >
+          <span className="relative flex h-[156px] items-center justify-center overflow-hidden rounded-2xl bg-sunken p-3">
+            <Miniatura tela={p.telas[0]} altura={128} />
+            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-panel/80 px-2 py-0.5 font-mono text-[0.7rem] text-on-panel backdrop-blur">
+              <Images aria-hidden size={12} />
+              {p.telas.length}
+            </span>
+          </span>
+          <span className="flex flex-col gap-1.5 px-1">
+            <Meta p={p} />
+            <span className="display text-[1.3rem] leading-[1.12]">{p.titulo}</span>
+            <span className="line-clamp-2 text-[0.88rem] leading-snug text-muted">{p.subtitulo}</span>
+          </span>
+          <span className="mx-1 mt-auto flex items-center justify-between border-t border-line pt-3 text-[0.9rem] font-medium">
+            Ver o resumo
+            <RotateCcw aria-hidden size={16} className="text-muted transition-transform duration-500 group-hover:-rotate-180" />
+          </span>
+        </button>
+
+        {/* Verso */}
+        <div inert={!virado} className="flip-face flip-verso flex flex-col gap-2 overflow-hidden rounded-[22px] border border-line bg-surface p-3.5">
+          <button
+            type="button"
+            onClick={aoAbrir}
+            aria-haspopup="dialog"
+            aria-label={`Abrir o projeto completo: ${p.titulo}`}
+            className="absolute inset-0 z-[1] rounded-[22px] transition-[scale] active:scale-[0.985]"
+          />
+          <div className="flex items-start justify-between gap-2 px-1">
+            <span className="flex min-w-0 flex-col gap-1">
+              <Meta p={p} />
+              <span className="display line-clamp-2 text-[1.02rem] leading-[1.15]">{p.titulo}</span>
+            </span>
+            <button
+              type="button"
+              onClick={aoDesvirar}
+              aria-label="Virar de volta"
+              className="relative z-[2] -mr-1.5 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-full text-muted transition active:scale-90"
+            >
+              <RotateCcw size={16} />
+            </button>
+          </div>
+          <span className="pointer-events-none flex h-[78px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sunken p-1.5">
+            <Miniatura tela={p.telas[0]} altura={66} />
+          </span>
+          <ul className="pointer-events-none flex flex-col gap-1.5 px-1 text-[0.8rem] leading-snug">
+            {p.pontos.slice(0, p.numeros ? 1 : 2).map((t) => (
+              <li key={t} className="flex gap-2">
+                <span aria-hidden className="mt-[0.5em] size-1 shrink-0 rounded-full bg-steel" />
+                <span className="line-clamp-2">{t}</span>
+              </li>
+            ))}
+          </ul>
+          {p.numeros ? (
+            <div className="pointer-events-none grid grid-cols-3 border-y border-line">
+              {p.numeros.map((x, k) => (
+                <span key={x.rotulo} className={`flex min-w-0 flex-col py-1.5 ${k > 0 ? 'border-l border-line pl-2' : 'pr-2'}`}>
+                  <span className="tabular font-mono text-[0.84rem]">{x.valor}</span>
+                  <span className="line-clamp-1 text-[0.66rem] text-muted">{x.rotulo}</span>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <ul className="pointer-events-none flex flex-wrap gap-1 px-1">
+              {p.tags.slice(0, 4).map((t) => (
+                <li key={t} className="rounded-md bg-sunken px-1.5 py-0.5 font-mono text-[0.68rem] text-muted">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
+          <span className="pointer-events-none mx-1 mt-auto flex items-center justify-between border-t border-line pt-2.5 text-[0.88rem] font-medium">
+            Abrir o projeto
+            <Maximize2 aria-hidden size={15} className="text-accent-ink" />
+          </span>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -104,13 +187,18 @@ function Detalhes({ p, aberto }: { p: ProjetoPessoal; aberto: boolean }) {
 
 export function ProjetosPessoais() {
   const trilho = useRef<HTMLDivElement>(null)
-  const chips = useRef<HTMLDivElement>(null)
   const conteudo = useRef<HTMLDivElement>(null)
   const [atual, setAtual] = useState(0)
-  const [indicador, setIndicador] = useState({ x: 0, w: 0 })
   const [aberto, setAberto] = useState(false)
   // Projeto mostrado na folha; continua montado enquanto ela desce ao fechar
   const [sel, setSel] = useState(0)
+  // Cartão virado (um por vez), montagem em curso e cartão escondido enquanto vira peças
+  const [virado, setVirado] = useState<number | null>(null)
+  const [montando, setMontando] = useState(false)
+  const [escondido, setEscondido] = useState<number | null>(null)
+  const cartoes = useRef<(HTMLDivElement | null)[]>([])
+  const painel = useRef<HTMLDivElement | null>(null)
+  const montagem = useRef<Montagem | null>(null)
   const n = projetosPessoais.length
 
   // Escala e brilho de cada cartão conforme a distância do centro
@@ -118,6 +206,7 @@ export function ProjetosPessoais() {
     const el = trilho.current
     if (!el) return
     let quadro = 0
+    let anterior = -1
     const atualizar = () => {
       quadro = 0
       const itens = Array.from(el.children) as HTMLElement[]
@@ -131,6 +220,11 @@ export function ProjetosPessoais() {
         if (Math.abs(d) < Math.abs(ds[melhor])) melhor = i
       })
       setAtual(melhor)
+      // Ao deslizar para outro projeto, o cartão virado volta para a frente
+      if (melhor !== anterior) {
+        anterior = melhor
+        setVirado((v) => (v === melhor ? v : null))
+      }
     }
     const aoRolar = () => {
       if (!quadro) quadro = requestAnimationFrame(atualizar)
@@ -144,13 +238,6 @@ export function ProjetosPessoais() {
     }
   }, [])
 
-  useEffect(() => {
-    const b = chips.current?.children[atual] as HTMLElement | undefined
-    if (!b || !chips.current) return
-    setIndicador({ x: b.offsetLeft, w: b.offsetWidth })
-    chips.current.scrollTo({ left: b.offsetLeft - 24, behavior: 'smooth' })
-  }, [atual])
-
   const ir = useCallback(
     (i: number, comportamento: ScrollBehavior = 'smooth') => {
       const el = trilho.current
@@ -161,40 +248,66 @@ export function ProjetosPessoais() {
     [n],
   )
 
+  const virar = (i: number) => {
+    if (i !== atual) ir(i)
+    setVirado(i)
+  }
+
   const abrir = (i: number) => {
     setSel(i)
+    const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // A folha abre já no lugar final, invisível, para a montagem saber onde encaixar as peças
+    if (!semMovimento && cartoes.current[i] && 'animate' in Element.prototype) setMontando(true)
     setAberto(true)
   }
+
+  // Montagem: do retângulo do cartão ao retângulo da folha; depois a folha aparece
+  useEffect(() => {
+    if (!montando || !aberto) return
+    let cancelado = false
+    const quadro = requestAnimationFrame(() => {
+      const origem = cartoes.current[sel]
+      const destino = painel.current
+      if (cancelado || !origem || !destino) {
+        setMontando(false)
+        return
+      }
+      const m = montar(origem.getBoundingClientRect(), destino.getBoundingClientRect())
+      montagem.current = m
+      setEscondido(sel)
+      m.terminou.then(() => {
+        if (cancelado) return
+        setMontando(false)
+        setEscondido(null)
+        setVirado(null)
+        montagem.current = null
+        requestAnimationFrame(() => m.desfazer())
+      })
+    })
+    return () => {
+      cancelado = true
+      cancelAnimationFrame(quadro)
+    }
+  }, [montando, aberto, sel])
   // Trocar de projeto dentro da folha: volta ao topo e alinha o carrossel por trás
   const trocar = (i: number) => {
     setSel(i)
     ir(i, 'auto')
     conteudo.current?.parentElement?.scrollTo({ top: 0 })
   }
-  const fechar = useCallback(() => setAberto(false), [])
+  const fechar = useCallback(() => {
+    // Fechar no meio da montagem desfaz as peças na hora
+    montagem.current?.desfazer()
+    montagem.current = null
+    setMontando(false)
+    setEscondido(null)
+    setVirado(null)
+    setAberto(false)
+  }, [])
   const p = projetosPessoais[sel]
 
   return (
-    <Secao id="projetos" rotulo="Projetos pessoais" nota={`${n} projetos`} titulo="Por conta própria">
-      <p className="justo revela -mt-1 text-[0.97rem] text-muted">
-        Feitos fora das bolsas, para aprender e testar ideias de Digital Oilfield. Deslize para o lado e toque num projeto para ver os detalhes.
-      </p>
-
-      <div ref={chips} className="relative -mx-4 flex gap-1 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Ir para o projeto">
-        {projetosPessoais.map((q, i) => (
-          <button
-            key={q.id}
-            type="button"
-            aria-current={atual === i ? 'true' : undefined}
-            onClick={() => ir(i)}
-            className={`relative z-[1] shrink-0 rounded-full px-3.5 py-2 text-[0.84rem] font-medium transition-colors duration-300 ${atual === i ? 'text-bg' : 'text-muted hover:text-ink'}`}
-          >
-            {q.curto}
-          </button>
-        ))}
-        <span aria-hidden className="indicador absolute left-0 top-0 h-full rounded-full bg-ink" style={{ width: indicador.w, transform: `translateX(${indicador.x}px)` }} />
-      </div>
-
+    <Secao id="projetos" rotulo="Projetos pessoais" titulo="Por conta própria">
       <div
         ref={trilho}
         className="carrossel -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[7%] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -203,29 +316,24 @@ export function ProjetosPessoais() {
       >
         {projetosPessoais.map((q, i) => (
           <div key={q.id} className="carrossel-item w-[86%] shrink-0 snap-center" role="group" aria-roledescription="slide" aria-label={`${i + 1} de ${n}: ${q.titulo}`}>
-            <Cartao p={q} aoAbrir={() => abrir(i)} />
+            <Cartao
+              p={q}
+              virado={virado === i}
+              escondido={escondido === i}
+              refRaiz={(el) => {
+                cartoes.current[i] = el
+              }}
+              aoVirar={() => virar(i)}
+              aoDesvirar={() => setVirado(null)}
+              aoAbrir={() => abrir(i)}
+            />
           </div>
         ))}
       </div>
 
-      <div className="flex items-center justify-between gap-4">
-        <span className="tabular font-mono text-[0.8rem] text-muted">
-          <span className="text-ink">{String(atual + 1).padStart(2, '0')}</span> / {String(n).padStart(2, '0')}
-        </span>
-        <span className="relative h-0.5 flex-1 overflow-hidden rounded-full bg-line">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-accent transition-[width] duration-500" style={{ width: `${((atual + 1) / n) * 100}%` }} />
-        </span>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => ir(atual - 1)} disabled={atual === 0} aria-label="Projeto anterior" className="ripple grid size-11 place-items-center rounded-full border border-line bg-surface transition active:scale-90 disabled:opacity-35">
-            <ArrowLeft size={18} />
-          </button>
-          <button type="button" onClick={() => ir(atual + 1)} disabled={atual === n - 1} aria-label="Próximo projeto" className="ripple grid size-11 place-items-center rounded-full bg-ink text-bg transition active:scale-90 disabled:opacity-35">
-            <ArrowRight size={18} />
-          </button>
-        </div>
-      </div>
+      <Pontos n={n} atual={atual} aoIr={(i) => ir(i)} rotulo={(i) => `Projeto ${i + 1}: ${projetosPessoais[i].titulo}`} />
 
-      <Folha aberta={aberto} titulo={p.titulo} aoFechar={fechar}>
+      <Folha aberta={aberto} titulo={p.titulo} aoFechar={fechar} montando={montando} aoPainel={(el) => (painel.current = el)}>
         <div ref={conteudo}>
           <Detalhes key={p.id} p={p} aberto={aberto} />
           <nav aria-label="Outros projetos" className="mt-7 grid grid-cols-2 gap-2 border-t border-line pt-4">

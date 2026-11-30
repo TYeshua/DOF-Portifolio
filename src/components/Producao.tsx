@@ -2,58 +2,11 @@ import { useCallback, useState } from 'react'
 import { ArrowUpRight, ChevronDown, ExternalLink, FileCheck2 } from 'lucide-react'
 import { certificadosAutoria, coautorias, competencias, idiomas, producao, type CertificadoAutoria } from '../data'
 import { Folha } from './Folha'
-import { Galeria, Miniatura } from './Galeria'
+import { Galeria } from './Galeria'
 import { BotaoCopiar, Secao } from './ui'
 
 const baseUrl = import.meta.env.BASE_URL
 const urlDoc = (caminho: string) => `${baseUrl}${caminho.replace(/^\//, '')}`
-
-function CartaoCertificado({ cert, aoAbrir }: { cert: CertificadoAutoria; aoAbrir: () => void }) {
-  const ehAutor = cert.papel === '1º autor'
-  return (
-    <button
-      type="button"
-      onClick={aoAbrir}
-      aria-haspopup="dialog"
-      className="group flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-3.5 text-left transition-[border-color,transform] duration-300 hover:border-accent active:scale-[0.985]"
-    >
-      <div className="flex items-center justify-between gap-2 font-mono text-[0.7rem]">
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold ${
-            ehAutor ? 'bg-accent text-on-accent' : 'bg-sunken text-ink'
-          }`}
-        >
-          {cert.papel}
-        </span>
-        <span className="tabular text-muted">Cód. {cert.codigo}</span>
-      </div>
-
-      <span className="relative flex h-[126px] items-center justify-center overflow-hidden rounded-xl bg-sunken p-2">
-        <Miniatura tela={cert.tela} altura={104} />
-        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-panel/80 px-2 py-0.5 font-mono text-[0.66rem] text-on-panel backdrop-blur">
-          <FileCheck2 aria-hidden size={11} />
-          PDF
-        </span>
-      </span>
-
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-[0.68rem] text-accent-ink">
-          {cert.evento} · {cert.data}
-        </span>
-        <span className="line-clamp-2 text-[0.88rem] font-semibold leading-snug">{cert.titulo}</span>
-      </div>
-
-      <span className="mt-auto flex items-center justify-between border-t border-line pt-2.5 text-[0.82rem] font-medium">
-        <span>Ver certificado</span>
-        <ArrowUpRight
-          aria-hidden
-          size={15}
-          className="text-accent-ink transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-        />
-      </span>
-    </button>
-  )
-}
 
 export function Producao() {
   const [certAtivo, setCertAtivo] = useState<CertificadoAutoria | null>(null)
@@ -65,37 +18,23 @@ export function Producao() {
   }
 
   return (
-    <Secao id="producao" rotulo="Produção e certificados" nota={`${producao.length} itens`} titulo="Registro, publicações e certificados">
-      {/* Bloco em destaque com os 2 certificados de Autor e Coautor do 13º PDPetro */}
-      <div className="revela flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-[0.95rem] font-semibold">Certificados de apresentação · 13º PDPetro</h3>
-          <span className="font-mono text-[0.72rem] text-muted">Autor e coautor</span>
-        </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          {certificadosAutoria.map((c) => (
-            <CartaoCertificado key={c.id} cert={c} aoAbrir={() => setCertAtivo(c)} />
-          ))}
-        </div>
-      </div>
-
-      {/* Lista de registros e publicações */}
+    <Secao id="producao" rotulo="Produção e certificados" titulo="Registro, publicações e certificados">
       <ul className="flex flex-col">
         {producao.map((p) => (
           <li key={p.titulo} className="revela flex flex-col gap-1.5 border-t border-line py-5">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="label text-accent-ink">{p.tipo}</span>
+              <span className={`font-mono text-[0.72rem] ${p.tipo.startsWith('Trabalho premiado') ? 'text-accent-ink' : 'text-muted'}`}>{p.tipo}</span>
               <span className="tabular font-mono text-[0.78rem] text-muted">{p.ano}</span>
             </div>
             <h3 className="text-[1rem] font-semibold leading-snug">{p.titulo}</h3>
             <p className="text-[0.85rem] text-muted">{p.autores}</p>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <p className="text-[0.88rem]">{p.onde}</p>
+              <p className="text-[0.85rem] text-muted">{p.onde}</p>
               {p.certificadoId && (
                 <button
                   type="button"
                   onClick={() => abrirPorId(p.certificadoId!)}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 font-mono text-[0.72rem] font-medium text-accent-ink transition hover:border-accent active:scale-95"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[0.86rem] font-medium underline decoration-line underline-offset-4 transition hover:decoration-accent active:opacity-70"
                 >
                   <FileCheck2 aria-hidden size={13} />
                   Ver certificado
@@ -151,7 +90,7 @@ export function Producao() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="label text-accent-ink">
+              <span className="font-mono text-[0.72rem] text-muted">
                 {certAtivo.rotuloPapel} · {certAtivo.evento}
               </span>
               <h3 className="text-[0.98rem] font-semibold leading-snug">{certAtivo.titulo}</h3>
@@ -160,7 +99,7 @@ export function Producao() {
                 Modalidade: {certAtivo.modalidade} · Cód. {certAtivo.codigo} · Apresentação: {certAtivo.data} · {certAtivo.local}
               </p>
               {certAtivo.destaque && (
-                <p className="mt-1 rounded-lg bg-sunken px-3 py-1.5 font-mono text-[0.74rem] text-accent-ink">{certAtivo.destaque}</p>
+                <p className="mt-1 text-[0.84rem] text-accent-ink">{certAtivo.destaque}</p>
               )}
             </div>
 
@@ -176,7 +115,7 @@ export function Producao() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex flex-col">
                   <span className="font-mono text-[0.7rem] uppercase tracking-wider text-muted">Token de validação ABPG</span>
-                  <span className="select-all font-mono text-[0.95rem] font-semibold text-accent-ink">{certAtivo.token}</span>
+                  <span className="select-all font-mono text-[0.95rem]">{certAtivo.token}</span>
                 </div>
                 <BotaoCopiar texto={certAtivo.token} rotulo="token de validação" />
               </div>
@@ -198,7 +137,7 @@ export function Producao() {
               href={urlDoc(certAtivo.pdfUrl)}
               target="_blank"
               rel="noopener noreferrer"
-              className="ripple flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-[0.92rem] font-semibold text-on-accent transition active:scale-[0.98]"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-[0.92rem] font-medium transition active:scale-[0.98]"
             >
               <ExternalLink aria-hidden size={17} />
               Abrir PDF original do certificado ({certAtivo.papel})
@@ -218,7 +157,6 @@ export function Competencias() {
           <div key={g.grupo} className="revela flex flex-col gap-3 border-t border-line py-5">
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="text-[0.95rem] font-semibold">{g.grupo}</h3>
-              <span className="tabular font-mono text-[0.72rem] text-muted">{g.itens.length}</span>
             </div>
             <ul className="flex flex-wrap gap-1.5">
               {g.itens.map((item) => (

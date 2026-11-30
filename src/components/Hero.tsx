@@ -83,21 +83,10 @@ export function Hero() {
         <h1 className="display text-[3.6rem] leading-[0.9]">
           Thiago <em className="text-accent-ink">Yeshua</em>
         </h1>
-        <p className="font-mono text-[0.78rem] text-muted">{perfil.nomeCompleto}</p>
         <p className="text-balance text-[0.92rem] leading-snug text-muted">{perfil.curso}</p>
       </div>
 
       <p className="justo entra text-[1.06rem] leading-relaxed" style={{ ['--i' as string]: 2 }}>{perfil.chamada}</p>
-
-      <ul className="entra flex flex-col gap-2 text-[0.95rem]" style={{ ['--i' as string]: 3 }}>
-        {perfil.vinculos.map((v) => (
-          <li key={v} className="flex gap-2.5">
-            <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent" />
-            {/* O "·" fica preso à palavra anterior: a linha de baixo nunca começa pelo separador */}
-            <span>{v.replaceAll(' · ', ' · ')}</span>
-          </li>
-        ))}
-      </ul>
 
       <div className="entra flex flex-col gap-2" style={{ ['--i' as string]: 4 }}>
         <Disponibilidade texto={perfil.disponibilidade} className="mb-1" />
@@ -123,7 +112,7 @@ export function Hero() {
       <div className="entra grid grid-cols-3 border-y border-line" style={{ ['--i' as string]: 5 }}>
         {destaques.map((d, i) => (
           <div key={d.rotulo} className={`flex min-w-0 flex-col gap-0.5 py-4 ${i > 0 ? 'border-l border-line pl-3' : 'pr-3'}`}>
-            <p className="display text-[1.35rem] leading-none text-accent-ink">{d.valor}</p>
+            <p className="display text-[1.35rem] leading-none">{d.valor}</p>
             <p className="text-[0.85rem] font-medium leading-snug">{d.rotulo}</p>
             <p className="font-mono text-[0.72rem] leading-snug text-muted">{d.detalhe}</p>
           </div>

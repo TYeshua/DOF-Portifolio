@@ -9,8 +9,24 @@ const DISTANCIA_FECHA = 110 // px
 // eventos, que o navegador agrupa por quadro.
 const VELOCIDADE_FECHA = 0.3
 
-export function Folha({ aberta, titulo, aoFechar, children }: { aberta: boolean; titulo: string; aoFechar: () => void; children: ReactNode }) {
-  const painel = useRef<HTMLDivElement>(null)
+// montando: a folha já está aberta (para medir onde ela fica), mas invisível e sem deslizar,
+// enquanto quem a abriu monta a animação de entrada por cima. aoPainel entrega o painel para isso.
+export function Folha({
+  aberta,
+  titulo,
+  aoFechar,
+  children,
+  montando = false,
+  aoPainel,
+}: {
+  aberta: boolean
+  titulo: string
+  aoFechar: () => void
+  children: ReactNode
+  montando?: boolean
+  aoPainel?: (el: HTMLDivElement | null) => void
+}) {
+  const painel = useRef<HTMLDivElement | null>(null)
   const topo = useRef<HTMLDivElement>(null)
   const arraste = useRef<{ id: number; y0: number; t0: number; d: number } | null>(null)
   const idTitulo = useId()
@@ -50,10 +66,13 @@ export function Folha({ aberta, titulo, aoFechar, children }: { aberta: boolean;
   }
 
   return createPortal(
-    <div className="folha fixed inset-0 z-[58]" data-aberta={aberta} inert={!aberta} aria-hidden={!aberta}>
+    <div className="folha fixed inset-0 z-[58]" data-aberta={aberta} data-montando={montando} inert={!aberta} aria-hidden={!aberta}>
       <button type="button" tabIndex={-1} aria-label="Fechar" onClick={aoFechar} className="folha-fundo absolute inset-0 bg-panel/50 backdrop-blur-[2px]" />
       <div
-        ref={painel}
+        ref={(el) => {
+          painel.current = el
+          aoPainel?.(el)
+        }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitulo}

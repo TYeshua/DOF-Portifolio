@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, Check, Copy, Share2 } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, Copy, Share2 } from 'lucide-react'
 import { copiar, urlPortfolio } from '../lib/contato'
 
 // Título que sobe palavra por palavra quando entra na tela
@@ -51,7 +51,9 @@ export function Secao({ id, rotulo, nota, titulo, children, className = '' }: { 
 export function Contador({ valor, ativo = true }: { valor: string; ativo?: boolean }) {
   const m = valor.match(/^([\d.,]+)(.*)$/)
   const alvo = m ? Number(m[1].replace(/\./g, '').replace(',', '.')) : NaN
-  const [mostra, setMostra] = useState(Number.isNaN(alvo) ? valor : `0${m?.[2] ?? ''}`)
+  // Mantém as casas decimais do texto original ("0,84" conta como 0,00 → 0,84, não 0 → 1)
+  const casas = m?.[1].includes(',') ? m[1].split(',')[1].length : 0
+  const [mostra, setMostra] = useState(Number.isNaN(alvo) ? valor : `${(0).toLocaleString('pt-BR', { minimumFractionDigits: casas })}${m?.[2] ?? ''}`)
   const ref = useRef<HTMLSpanElement>(null)
   const feito = useRef(false)
   useEffect(() => {
@@ -70,16 +72,85 @@ export function Contador({ valor, ativo = true }: { valor: string; ativo?: boole
       const dur = 1100
       const passo = (agora: number) => {
         const k = Math.min(1, (agora - t0) / dur)
-        const v = Math.round(alvo * (1 - Math.pow(1 - k, 3)))
-        setMostra(`${v.toLocaleString('pt-BR')}${m?.[2] ?? ''}`)
+        const v = alvo * (1 - Math.pow(1 - k, 3))
+        setMostra(`${v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}${m?.[2] ?? ''}`)
         if (k < 1) requestAnimationFrame(passo)
       }
       requestAnimationFrame(passo)
     }, { threshold: 0.6 })
     obs.observe(el)
     return () => obs.disconnect()
-  }, [alvo, ativo, valor, m])
+  }, [alvo, ativo, valor, m, casas])
   return <span ref={ref}>{mostra}</span>
+}
+
+// Camada de aprofundamento: recolhida por padrão, para que a tela mostre uma coisa por vez.
+// Quem quer os detalhes abre; quem só quer entender a ideia não é soterrado por eles.
+export function Painel({ titulo, resumo, children, aberto: inicial = false }: { titulo: string; resumo?: string; children: ReactNode; aberto?: boolean }) {
+  const [aberto, setAberto] = useState(inicial)
+  return (
+    <div className="border-t border-line">
+      <button
+        type="button"
+        aria-expanded={aberto}
+        onClick={() => setAberto((v) => !v)}
+        className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left"
+      >
+        <span className="flex min-w-0 flex-col">
+          <span className="text-[0.95rem] font-medium">{titulo}</span>
+          {resumo && <span className="text-[0.8rem] leading-snug text-muted">{resumo}</span>}
+        </span>
+        <ChevronDown aria-hidden size={18} className={`shrink-0 text-muted transition-transform duration-300 ${aberto ? 'rotate-180' : ''}`} />
+      </button>
+      <div className="sanfona" data-aberta={aberto} inert={!aberto}>
+        <div>
+          <div className="flex flex-col gap-4 pb-5 pt-1">{children}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Paginação discreta sob um carrossel: um ponto por item, o atual um pouco mais longo.
+// Substitui contador, barra de progresso e setas: o gesto principal é deslizar, e isto
+// só complementa (cada ponto também leva ao item, com área de toque de 44px de altura).
+export function Pontos({ n, atual, aoIr, rotulo }: { n: number; atual: number; aoIr: (i: number) => void; rotulo: (i: number) => string }) {
+  return (
+    <div className="-my-2 flex justify-center" role="group" aria-label="Itens">
+      {Array.from({ length: n }, (_, i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => aoIr(i)}
+          aria-label={rotulo(i)}
+          aria-current={i === atual ? 'true' : undefined}
+          className="grid h-11 w-5 place-items-center"
+        >
+          <span
+            aria-hidden
+            className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${i === atual ? 'w-4 bg-ink/70' : 'w-1.5 bg-line'}`}
+          />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// Botão de opção neutro (fase, bloco, vista…): o selecionado fica em tinta, não em laranja.
+// O laranja fica reservado para a ação principal de cada tela.
+export function Opcao({ ativo, onClick, children, className = '' }: { ativo: boolean; onClick: () => void; children: ReactNode; className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={ativo}
+      onClick={onClick}
+      className={`rounded-lg border px-2.5 py-2 text-[0.82rem] transition active:scale-95 ${
+        ativo ? 'border-ink bg-ink font-medium text-bg' : 'border-line bg-surface text-muted hover:text-ink'
+      } ${className}`}
+    >
+      {children}
+    </button>
+  )
 }
 
 export function LinkExterno({ href, children }: { href: string; children: ReactNode }) {
